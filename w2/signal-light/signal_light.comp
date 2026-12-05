@@ -6,7 +6,7 @@ The first matching state (highest priority) decides the lamps:
 
   state  condition                                red    orange  green
   0      e-stop active                            on
-  1      GUI error message shown                  fast
+  1      GUI error (for error-time seconds)       fast
   2      machine off                              slow
   3      operator needed (paused / tool change)           fast
   4      program or MDI running                                  on
@@ -19,6 +19,10 @@ idle. It is cleared when a program starts again, when leaving auto mode,
 on e-stop / machine off, on a rising edge of *ack*, or after
 *finished-timeout* seconds (0 = never). An aborted program is also shown as
 finished, HAL cannot tell an abort from M2/M30.
+
+gmoccapy.error stays TRUE until the message is deleted in the GUI, so the
+error state is only shown for *error-time* seconds after a new error
+(0 = as long as the error pin is TRUE), then the normal state shows again.
 
 The buzzer sounds short patterns when a state is entered:
 e-stop 1 long beep, error 3 beeps, operator needed 3 beeps, finished 2 beeps.
@@ -50,6 +54,7 @@ param rw float beep_on = 0.15         "Length of a short beep [s]";
 param rw float beep_off = 0.15        "Pause between beeps [s]";
 param rw float beep_long = 0.8        "Length of the e-stop beep [s]";
 param rw float finished_timeout = 0.0 "Clear 'finished' after this many seconds, 0 = never";
+param rw float error_time = 5.0       "Show the error state this many seconds after a new error, 0 = while error is TRUE";
 
 variable int initialized = 0;
 variable int prev_state = -1;
@@ -61,6 +66,7 @@ variable int prev_auto = 0;
 variable int prev_ack = 0;
 variable int finished = 0;
 variable double finished_t = 0;
+variable double error_t = 0;
 variable double phase_fast = 0;
 variable double phase_slow = 0;
 variable int beeps_left = 0;
@@ -78,7 +84,7 @@ license "GPL";
 
 FUNCTION(_) {
     double dt = fperiod;
-    int attention, active, st, fast, slow;
+    int attention, active, show_error, st, fast, slow;
     int finished_rise = 0;
 
     attention = machine_on && (paused || (tool_change && !tool_changed));
@@ -109,9 +115,14 @@ FUNCTION(_) {
         if (finished_t >= finished_timeout) finished = 0;
     }
 
+    /* --- error: only shown for error_time after a new error */
+    if (error && !prev_error) error_t = 0;
+    if (error && error_t < error_time) error_t += dt;
+    show_error = error && (error_time <= 0 || error_t < error_time);
+
     /* --- state, highest priority first */
     if (estop)              st = 0;
-    else if (error)         st = 1;
+    else if (show_error)    st = 1;
     else if (!machine_on)   st = 2;
     else if (attention)     st = 3;
     else if (running)       st = 4;

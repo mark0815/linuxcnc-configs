@@ -38,4 +38,5 @@ net signal-light-red        <= signal-light.red     => lcec.0.DOUT8.dout-7
 # setp signal-light.beep-off          0.15
 # setp signal-light.beep-long         0.8
 # setp signal-light.finished-timeout  0      # 0 = 'finished' stays until next action
+# setp signal-light.error-time        5      # 0 = error shown until message deleted
 # setp signal-light.mute              1      # silence the buzzer
