@@ -18,12 +18,27 @@ net jog-scale vc-p2s.jog-scale => joint.2.jog-scale axis.z.jog-scale
 net jog-counts vc-p2s.jog-counts => joint.0.jog-counts  axis.x.jog-counts
 net jog-counts vc-p2s.jog-counts => joint.1.jog-counts  axis.y.jog-counts
 net jog-counts vc-p2s.jog-counts => joint.2.jog-counts  axis.z.jog-counts
-net jog.0.cont-plus  vc-p2s.jog.0.plus  => halui.axis.x.plus halui.joint.0.plus
-net jog.0.cont-minus vc-p2s.jog.0.minus => halui.axis.x.minus halui.joint.0.minus
-net jog.1.cont-plus  vc-p2s.jog.1.plus  => halui.axis.y.plus  halui.joint.1.plus
-net jog.1.cont-minus vc-p2s.jog.1.minus => halui.axis.y.minus halui.joint.1.minus
-net jog.2.cont-plus  vc-p2s.jog.2.plus  => halui.axis.z.plus halui.joint.2.plus
-net jog.2.cont-mimus vc-p2s.jog.2.minus => halui.axis.z.minus halui.joint.2.minus
+# Continuous jog: the pendant turns on the new direction before turning off
+# the old one when the wheel is reversed fast, which made the axis stutter.
+# jog_arbiter (mpg/jog_arbiter.comp, install once with
+#   sudo halcompile --install mpg/jog_arbiter.comp)
+# lets only the newest direction through while both are on.
+loadrt jog_arbiter names=jog-arbiter-x,jog-arbiter-y,jog-arbiter-z
+addf jog-arbiter-x servo-thread
+addf jog-arbiter-y servo-thread
+addf jog-arbiter-z servo-thread
+net jog.0.plus-raw   vc-p2s.jog.0.plus   => jog-arbiter-x.plus-in
+net jog.0.minus-raw  vc-p2s.jog.0.minus  => jog-arbiter-x.minus-in
+net jog.1.plus-raw   vc-p2s.jog.1.plus   => jog-arbiter-y.plus-in
+net jog.1.minus-raw  vc-p2s.jog.1.minus  => jog-arbiter-y.minus-in
+net jog.2.plus-raw   vc-p2s.jog.2.plus   => jog-arbiter-z.plus-in
+net jog.2.minus-raw  vc-p2s.jog.2.minus  => jog-arbiter-z.minus-in
+net jog.0.cont-plus  jog-arbiter-x.plus-out  => halui.axis.x.plus  halui.joint.0.plus
+net jog.0.cont-minus jog-arbiter-x.minus-out => halui.axis.x.minus halui.joint.0.minus
+net jog.1.cont-plus  jog-arbiter-y.plus-out  => halui.axis.y.plus  halui.joint.1.plus
+net jog.1.cont-minus jog-arbiter-y.minus-out => halui.axis.y.minus halui.joint.1.minus
+net jog.2.cont-plus  jog-arbiter-z.plus-out  => halui.axis.z.plus  halui.joint.2.plus
+net jog.2.cont-minus jog-arbiter-z.minus-out => halui.axis.z.minus halui.joint.2.minus
 net jog-speed vc-p2s.jog.velocity => halui.axis.jog-speed halui.joint.jog-speed
 net motion-in-position motion.in-position => vc-p2s.is-moving
 setp axis_0_max_velocity [JOINT_0]MAX_VELOCITY
