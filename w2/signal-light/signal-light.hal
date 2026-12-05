@@ -31,12 +31,14 @@ net signal-light-green      <= signal-light.green   => lcec.0.DOUT8.dout-5
 net signal-light-orange     <= signal-light.orange  => lcec.0.DOUT8.dout-6
 net signal-light-red        <= signal-light.red     => lcec.0.DOUT8.dout-7
 
-# --- Tuning (defaults shown)
+# --- Buzzer: short beeps sound quieter (component defaults: 0.15 / 0.15 / 0.8)
+setp signal-light.beep-on           0.05
+setp signal-light.beep-off          0.12
+setp signal-light.beep-long         0.3
+
+# --- Other tuning (defaults shown)
 # setp signal-light.fast-hz           2.0
 # setp signal-light.slow-hz           0.5
-# setp signal-light.beep-on           0.15
-# setp signal-light.beep-off          0.15
-# setp signal-light.beep-long         0.8
 # setp signal-light.finished-timeout  0      # 0 = 'finished' stays until next action
 # setp signal-light.error-time        5      # 0 = error shown until message deleted
 # setp signal-light.mute              1      # silence the buzzer
