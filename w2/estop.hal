@@ -23,6 +23,11 @@ net estop-latch-reset	=> estop_latch_y_axis_srv_error.reset
 net estop-latch-reset	=> estop_latch_z_axis_srv_error.reset
 net estop-latch-reset	=> estop_latch_ethercat.reset
 
+# Also acknowledge EL7041 drive faults on e-stop reset
+net estop-latch-reset	=> lcec.0.X-AXIS.srv-fault-reset
+net estop-latch-reset	=> lcec.0.Y-AXIS.srv-fault-reset
+net estop-latch-reset	=> lcec.0.Z-AXIS.srv-fault-reset
+
 # Wire last ok-out to iocontrol.0.emc-enable-in
 net estop-latch-chain-ok-out        <= estop_latch_ethercat.ok-out => iocontrol.0.emc-enable-in
 
