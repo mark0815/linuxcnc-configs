@@ -6,9 +6,7 @@ loadrt  lcec
 loadrt  pid     names=x-pid,y-pid,z-pid
 loadrt  scale   count=1
 loadrt  not     names=home-sw-x-not,home-sw-y-not,home-sw-z-not,ec-all-op-not
-loadrt  and2    names=and2.vc,signal-yellow-and2,signal-green-and2
-loadrt  siggen  num_chan=1
-loadrt  xor2    names=signal-green-xor2
+loadrt  and2    names=and2.vc
 loadrt  timedelay names=spindle-at-speed-delay
 loadusr -W hal_manualtoolchange
 
@@ -26,15 +24,22 @@ addf home-sw-x-not              servo-thread
 addf home-sw-y-not              servo-thread
 addf home-sw-z-not              servo-thread
 addf ec-all-op-not              servo-thread
-addf and2.vc servo-thread
-addf signal-yellow-and2         servo-thread
-addf signal-green-and2          servo-thread
-addf siggen.0.update  servo-thread
-addf signal-green-xor2          servo-thread
+addf and2.vc                    servo-thread
 addf spindle-at-speed-delay     servo-thread
 
 # --- Machine Controls
 net machine-is-enabled      <= motion.motion-enabled
+
+# --- Machine / program status
+# Defined here once, so the pendant (mpg/) and the light tower (signal-light/)
+# only read these nets and do not depend on each other.
+net estop-is-activated      <= halui.estop.is-activated
+net machine-ison            <= halui.machine.is-on
+net all-homed               <= motion.is-all-homed
+net mode-is-auto            <= halui.mode.is-auto
+net program.is-idle         <= halui.program.is-idle
+net program.is-paused       <= halui.program.is-paused
+net program.is-running      <= halui.program.is-running
 
 # --- EtherCAT states
 net ec-slaves-responding    <= lcec.slaves-responding

@@ -1,0 +1,41 @@
+# Light tower with buzzer, driven by the signal_light component.
+# The component must be installed once on the machine:
+#   sudo halcompile --install signal-light/signal_light.comp
+#
+# Outputs on EL2008:
+#   lcec.0.DOUT8.dout-4  BUZZER
+#   lcec.0.DOUT8.dout-5  GREEN
+#   lcec.0.DOUT8.dout-6  ORANGE
+#   lcec.0.DOUT8.dout-7  RED
+#
+# gmoccapy.error only exists after the GUI started, it is connected in
+# signal-light-postgui.hal.
+
+loadrt signal_light names=signal-light
+addf signal-light servo-thread
+
+# --- Inputs (status nets are defined in w2.hal)
+net estop-is-activated      => signal-light.estop
+net machine-ison            => signal-light.machine-on
+net all-homed               => signal-light.homed
+net mode-is-auto            => signal-light.auto-mode
+net program.is-idle         => signal-light.idle
+net program.is-running      => signal-light.running
+net program.is-paused       => signal-light.paused
+net tool-change-request     => signal-light.tool-change
+net tool-change-confirmed   => signal-light.tool-changed
+
+# --- Outputs
+net signal-light-buzzer     <= signal-light.buzzer  => lcec.0.DOUT8.dout-4
+net signal-light-green      <= signal-light.green   => lcec.0.DOUT8.dout-5
+net signal-light-orange     <= signal-light.orange  => lcec.0.DOUT8.dout-6
+net signal-light-red        <= signal-light.red     => lcec.0.DOUT8.dout-7
+
+# --- Tuning (defaults shown)
+# setp signal-light.fast-hz           2.0
+# setp signal-light.slow-hz           0.5
+# setp signal-light.beep-on           0.15
+# setp signal-light.beep-off          0.15
+# setp signal-light.beep-long         0.8
+# setp signal-light.finished-timeout  0      # 0 = 'finished' stays until next action
+# setp signal-light.mute              1      # silence the buzzer

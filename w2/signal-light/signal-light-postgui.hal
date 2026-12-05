@@ -1,0 +1,2 @@
+# Pins that only exist after gmoccapy has started
+net gui-error               gmoccapy.error  => signal-light.error

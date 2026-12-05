@@ -66,12 +66,13 @@ net spindle-counts vc-p2s.spindle-counts => halui.spindle.0.override.counts
 net spindle.value halui.spindle.0.override.value => vc-p2s.spindle-override.value
 
 # 8---PROGRAM
-net program.is-idle    halui.program.is-idle    =>  vc-p2s.program.is-idle
-net program.is-paused  halui.program.is-paused  =>  vc-p2s.program.is-paused
-net program.is-running halui.program.is-running =>  vc-p2s.program.is-running
+# status nets are defined in w2.hal
+net program.is-idle     =>  vc-p2s.program.is-idle
+net program.is-paused   =>  vc-p2s.program.is-paused
+net program.is-running  =>  vc-p2s.program.is-running
 
 net program-start-btn halui.mode.auto and2.vc.in0 <=  vc-p2s.program.run
-net program-run-ok and2.vc.in1 <= halui.mode.is-auto
+net mode-is-auto => and2.vc.in1
 net remote-program-run halui.program.run <= and2.vc.out
 
 net program.pause  vc-p2s.program.pause  => halui.program.pause
@@ -93,12 +94,12 @@ net spindle.stop    vc-p2s.spindle.stop     => halui.spindle.0.stop
 # 11---E-STOP
 #net estop-mpg vc-p2s.estop.activate    => halui.estop.activate
 net reset-mpg vc-p2s.estop.reset        => halui.estop.reset
-net signal-red-out               => vc-p2s.estop.is-activated
+net estop-is-activated           => vc-p2s.estop.is-activated
 
 # 12---MACHINE
 net machine-on  vc-p2s.machine.on  => halui.machine.on
 net machine-off vc-p2s.machine.off => halui.machine.off
-net machine-ison halui.machine.is-on => vc-p2s.machine.ison
+net machine-ison                 => vc-p2s.machine.ison
 
 ##### P2-S PENDANT SETTINGS #####
 
