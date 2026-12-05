@@ -9,6 +9,7 @@ loadrt  not     names=home-sw-x-not,home-sw-y-not,home-sw-z-not,ec-all-op-not
 loadrt  and2    names=and2.vc,signal-yellow-and2,signal-green-and2
 loadrt  siggen  num_chan=1
 loadrt  xor2    names=signal-green-xor2
+loadrt  timedelay names=spindle-at-speed-delay
 loadusr -W hal_manualtoolchange
 
 
@@ -30,6 +31,7 @@ addf signal-yellow-and2         servo-thread
 addf signal-green-and2          servo-thread
 addf siggen.0.update  servo-thread
 addf signal-green-xor2          servo-thread
+addf spindle-at-speed-delay     servo-thread
 
 # --- Machine Controls
 net machine-is-enabled      <= motion.motion-enabled
@@ -182,6 +184,13 @@ net spindle-cw          <=  spindle.0.forward       => lcec.0.DINOUT.channel-7-o
 net spindle-ccw         <=  spindle.0.reverse       => lcec.0.DINOUT.channel-8-out
 net spindle-enable      <=  spindle.0.on            => lcec.0.AOUT.aout-0-enable
 net spindle-speed       <=  scale.0.out             => lcec.0.AOUT.aout-0-value
+
+# Spindle at-speed: no feedback from the VFD, so assume at speed a fixed
+# time after spindle start. Motion (feed moves after M3/M4) waits on this.
+setp spindle-at-speed-delay.on-delay    [SPINDLE_0]AT_SPEED_DELAY
+setp spindle-at-speed-delay.off-delay   0
+net spindle-enable                                  => spindle-at-speed-delay.in
+net spindle-at-speed    <=  spindle-at-speed-delay.out => spindle.0.at-speed
 
 # Spindle pin 13 QUIT and 14 FREIGABE
 net machine-is-enabled                              => lcec.0.DINOUT.channel-5-out => lcec.0.DINOUT.channel-6-out
