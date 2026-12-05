@@ -1,0 +1,46 @@
+(Speed / stall test - run in AUTO mode, one axis at a time)
+(Needs MAX_VELOCITY >= 23 mm/s in w2.ini for the highest feeds)
+(Feedback is the drive step counter: LinuxCNC does NOT see a stall.)
+(Detect lost steps yourself: dial indicator on a reference and listening.)
+(                                                                       )
+(1. Set the parameters below.                                           )
+(2. Jog the axis so that the full stroke stays inside the soft limits.  )
+(3. Set a dial indicator on a reference, note the reading.              )
+(4. Cycle start. After each feed step the program pauses with M0:       )
+(   the axis is back at the start, read the indicator, then resume.     )
+(5. Stop at the first lost steps or stall noise. Use ~60-70 % of the    )
+(   last good feed as MAX_VELOCITY.                                      )
+
+#<axis>     = 0      (0 = X, 1 = Y, 2 = Z)
+#<distance> = 100    (stroke in mm, the sign sets the first direction)
+#<f_start>  = 600    (first feed in mm/min, 600 = today's MAX_VELOCITY)
+#<f_end>    = 1380   (last feed in mm/min, 1380 = 23 mm/s, drive limit ~1460)
+#<f_step>   = 130    (feed increase per step in mm/min: 600, 730, ... 1380)
+#<cycles>   = 5      (back and forth moves per feed step)
+
+G21 G90 G94 G17 G40
+G91
+#<feed> = #<f_start>
+o100 while [#<feed> LE #<f_end>]
+  #<mm_s> = [#<feed> / 60]
+  (DEBUG, Speed test: feed #<feed> mm/min = #<mm_s> mm/s)
+  o110 repeat [#<cycles>]
+    o120 if [#<axis> EQ 0]
+      G1 X[#<distance>] F[#<feed>]
+      G1 X[0 - #<distance>]
+    o120 elseif [#<axis> EQ 1]
+      G1 Y[#<distance>] F[#<feed>]
+      G1 Y[0 - #<distance>]
+    o120 else
+      G1 Z[#<distance>] F[#<feed>]
+      G1 Z[0 - #<distance>]
+    o120 endif
+  o110 endrepeat
+  (DEBUG, Feed #<feed> mm/min done - read the indicator, then resume)
+  M0
+  #<feed> = [#<feed> + #<f_step>]
+o100 endwhile
+
+G90
+(DEBUG, Speed test finished)
+M2
